@@ -1,0 +1,57 @@
+{
+  "train": {
+    "records": 3998,
+    "hours": 5.013006857638872,
+    "sources": {
+      "sova": 1998,
+      "golos": 2000
+    },
+    "groups": 3998
+  },
+  "val": {
+    "records": 299,
+    "hours": 0.3864263541666667,
+    "sources": {
+      "sova": 150,
+      "golos": 149
+    },
+    "groups": 299
+  },
+  "test": {
+    "records": 300,
+    "hours": 0.36068906250000016,
+    "sources": {
+      "sova": 150,
+      "golos": 150
+    },
+    "groups": 300
+  },
+  "text_overlap_across_splits": 0,
+  "rejected": 3,
+  "rejection_reasons": {
+    "silence_or_too_quiet": 1,
+    "quarantined_conflicting_audio_previous": 1,
+    "quarantined_conflicting_audio": 1
+  },
+  "note": "Группы заданы входным манифестом; их смысл и ограничения указаны в data_provenance.json. SNR/разметку проверяют вручную.",
+  "config": {
+    "student_id": "golikovalex",
+    "vocab_size": 256,
+    "expert": "noise",
+    "seed": 2026,
+    "sample_rate": 16000,
+    "min_duration": 0.3,
+    "max_duration": 20.0,
+    "tokenizer_type": "bpe",
+    "max_sentencepiece_length": 12,
+    "epochs_general": 6,
+    "epochs_expert": 3,
+    "batch_size": 8,
+    "accumulate_grad_batches": 2,
+    "num_workers": 2,
+    "learning_rate": 0.0002,
+    "expert_learning_rate": 5e-05,
+    "assignment_source": "Выбрано самостоятельно с разрешения пользователя 2026-12-06; соответствие таблице не подтверждено",
+    "quarantine_audio_conflicts": true
+  }
+}

@@ -1,0 +1,16 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.nemo
+*.ckpt
+*.zip
+*.part
+*.pid
+*.log
+.env
+.env.*
+*.cookies
+checkpoints/
+data/**/audio/

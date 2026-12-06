@@ -1,0 +1,5 @@
+*.pdf binary
+*.png binary
+*.wav binary
+*.model binary
+events.out.tfevents.* binary

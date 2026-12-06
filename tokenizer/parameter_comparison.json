@@ -1,0 +1,19 @@
+{
+  "metric": "validation tokens per word, subject to zero unknowns and exact roundtrip",
+  "max4": {
+    "records": 299,
+    "unknown_tokens": 0,
+    "unknown_rate": 0.0,
+    "roundtrip_errors": 0,
+    "tokens_per_word": 3.1968109339407746
+  },
+  "max12": {
+    "records": 299,
+    "unknown_tokens": 0,
+    "unknown_rate": 0.0,
+    "roundtrip_errors": 0,
+    "tokens_per_word": 3.179043280182232
+  },
+  "selected_max_sentencepiece_length": 12,
+  "selection_note": "max12 preserves the existing trained model; compare efficiency without using test"
+}
