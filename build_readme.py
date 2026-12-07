@@ -124,7 +124,6 @@ python build_results.py
 ## Данные
 
 Происхождение данных: [data_provenance.json](data_provenance.json).
-Условия использования сторонних корпусов и исходной модели определяются их правообладателями.
 """
     (ROOT/'README.md').write_text(body)
 
