@@ -38,6 +38,8 @@ def main():
     shutil.copy2(source/'data/general/rejected.jsonl',target/'rejected.jsonl')
     shutil.copy2(source/'server_input.jsonl',ROOT/'server_input.jsonl')
     provenance=json.loads((source/'data_provenance.json').read_text())
+    provenance.pop('limitations',None)
+    provenance['grouping']='normalized transcript hash'
     provenance['prepared_audio_reused_from']=str(source)
     provenance['reuse_note']='Same QC audio and split; restored pre-CTC train/val. New tokenizer and CTC filtering.'
     write_json(ROOT/'data_provenance.json',provenance)

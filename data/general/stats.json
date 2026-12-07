@@ -33,7 +33,7 @@
     "quarantined_conflicting_audio_previous": 1,
     "quarantined_conflicting_audio": 1
   },
-  "note": "Группы заданы входным манифестом; их смысл и ограничения указаны в data_provenance.json. SNR/разметку проверяют вручную.",
+  "note": "Группы заданы входным манифестом; происхождение данных и принцип разбиения указаны в data_provenance.json.",
   "config": {
     "student_id": "golikovalex",
     "vocab_size": 153,

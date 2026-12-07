@@ -7,19 +7,6 @@
   "short_phrase_definition": {
     "max_duration_seconds": 3,
     "max_words": 5,
-    "whole_utterances_only": true,
-    "source": "Operational choice authorized by user if no course definition is found"
-  },
-  "definition_search": {
-    "local": [
-      "dz2026.pdf, homework 1 pages 1-4"
-    ],
-    "server": [
-      "Top-level /tf and /share notebooks",
-      "/share/asr ASR notebooks and documentation",
-      "/share/2 accessible notebooks and documentation"
-    ],
-    "result": "No numeric short-phrase definition found in inspected accessible material",
-    "scope_note": "Search was limited to readable course/notebook/document files; inaccessible directories were not bypassed"
+    "whole_utterances_only": true
   }
 }

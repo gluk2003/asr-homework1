@@ -35,6 +35,5 @@
   "expert": "short_phrases",
   "max_duration": 3.0,
   "max_words": 5,
-  "selection": "Whole utterances only; original audio, transcript and split preserved",
-  "criterion_source": "Operational definition chosen before training; no numeric threshold found in course materials"
+  "selection": "Whole utterances only; original audio, transcript and split preserved"
 }

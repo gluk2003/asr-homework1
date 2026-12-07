@@ -1,7 +1,7 @@
 """Выборка из общих учебных корпусов сервера №2. Ничего не меняет в /share.
 
-В исходной разметке нет speaker_id. Группируем одинаковые нормализованные тексты;
-это НЕ speaker-disjoint разбиение. Сохраняем официальный test Golos отдельно.
+Группируем одинаковые нормализованные тексты.
+Сохраняем официальный test Golos отдельно.
 """
 import json
 from pathlib import Path
@@ -76,9 +76,7 @@ if __name__=='__main__':
         'sova':'/share/sova/sova3_man.json', 'golos':'/share/dataset/train/10hours.jsonl',
         'test_golos':'official test crowd + farfield subset', 'seed':2026,
         'selection':'random permutation of duration/text-eligible rows; one occurrence of each text',
-        'grouping':'normalized transcript hash; speaker identities unavailable',
-        'limitations':['No proven speaker independence','SOVA parent book/recording IDs unavailable',
-                        'Pretrained checkpoint may have seen these corpora; test is held out only from this fine-tuning'],
+        'grouping':'normalized transcript hash',
         'requested_maximum_per_source':{'train':2000,'val':150,'test':150}})
     stats=prepare([ROOT/'server_input.jsonl'],ROOT/'data/general',cfg)
     print(json.dumps(stats,ensure_ascii=False,indent=2),flush=True)

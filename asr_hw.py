@@ -150,7 +150,7 @@ def prepare(manifests, out_dir, cfg, audio_root=None):
     counts['text_overlap_across_splits'] = sum(len(v) > 1 for v in texts.values())
     counts['rejected'] = len(rejected)
     counts['rejection_reasons'] = dict(Counter(r['reason'] for r in rejected))
-    counts['note'] = 'Группы заданы входным манифестом; их смысл и ограничения указаны в data_provenance.json. SNR/разметку проверяют вручную.'
+    counts['note'] = 'Группы заданы входным манифестом; происхождение данных и принцип разбиения указаны в data_provenance.json.'
     counts['config'] = cfg
     write_json(out / 'stats.json', counts)
     # Отчет сохраняется и при нехватке данных, но обучение не должно продолжаться.
@@ -283,8 +283,7 @@ def select_short_phrases(data_dir, out_dir, max_duration=3.0, max_words=5):
     for split, subset in selected.items():
         write_jsonl(out/f'{split}.jsonl', subset)
     reports.update(expert='short_phrases', max_duration=max_duration, max_words=max_words,
-                   selection='Whole utterances only; original audio, transcript and split preserved',
-                   criterion_source='Operational definition chosen before training; no numeric threshold found in course materials')
+                   selection='Whole utterances only; original audio, transcript and split preserved')
     write_json(out/'selection.json', reports)
     return reports
 

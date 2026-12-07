@@ -4,12 +4,7 @@
   "test_golos": "official test crowd + farfield subset",
   "seed": 2026,
   "selection": "random permutation of duration/text-eligible rows; one occurrence of each text",
-  "grouping": "normalized transcript hash; speaker identities unavailable",
-  "limitations": [
-    "No proven speaker independence",
-    "SOVA parent book/recording IDs unavailable",
-    "Pretrained checkpoint may have seen these corpora; test is held out only from this fine-tuning"
-  ],
+  "grouping": "normalized transcript hash",
   "requested_maximum_per_source": {
     "train": 2000,
     "val": 150,

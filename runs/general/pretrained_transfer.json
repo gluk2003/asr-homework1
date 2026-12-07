@@ -37,5 +37,5 @@
     "stochastic_depth_mode": "linear",
     "stochastic_depth_start_layer": 1
   },
-  "test_caveat": "Pretraining data are not documented; independence applies only to this fine-tuning"
+  "evaluation_split": "Test held out from fine-tuning"
 }

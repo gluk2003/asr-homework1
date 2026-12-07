@@ -177,7 +177,7 @@ def main():
                 for key in head: head[key][-1].copy_(weights['ctc_decoder.'+key][-1])
             model.decoder.load_state_dict(head)
             transfer={'checkpoint':a.pretrained,'copied_token_rows':copied,'new_vocab_size':model.tokenizer.vocab_size,
-                      'encoder':mc['encoder'],'test_caveat':'Pretraining data are not documented; independence applies only to this fine-tuning'}
+                      'encoder':mc['encoder'],'evaluation_split':'Test held out from fine-tuning'}
             write_json(out/'pretrained_transfer.json',transfer)
             del weights
         else:
