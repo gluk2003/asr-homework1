@@ -249,10 +249,52 @@ def metrics(references, hypotheses):
             'records': len(references)}
 
 
-def specialize(data_dir, out_dir, expert, seed=2026):
-    """Аугментация применима только к выбранному типу эксперта из таблицы."""
+def select_short_phrases(data_dir, out_dir, max_duration=3.0, max_words=5):
+    """Выбирает целые короткие записи из каждого split без обрезки или аугментации."""
+    if not np.isfinite(max_duration) or max_duration <= 0:
+        raise ValueError('max_duration должен быть положительным и конечным')
+    if not isinstance(max_words, int) or isinstance(max_words, bool) or max_words < 1:
+        raise ValueError('max_words должен быть положительным целым')
+    out = Path(out_dir).resolve()
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f'Папка эксперта уже непустая: {out}')
+    selected, reports, seen = {}, {}, {}
+    for split in ('train', 'val', 'test'):
+        rows = read_jsonl(Path(data_dir) / f'{split}.jsonl')
+        subset = [r for r in rows if 0 < r['duration'] <= max_duration
+                  and 1 <= len(r['text'].split()) <= max_words]
+        if not subset:
+            raise ValueError(f'{split}: нет коротких фраз по заданным порогам')
+        for r in subset:
+            for key, value in [('audio', r['audio_sha256']), ('text', normalize_text(r['text'])),
+                               ('group', r['group_id'])]:
+                identity = (key, value)
+                if identity in seen and seen[identity] != split:
+                    raise ValueError(f'Утечка {key} между split')
+                seen[identity] = split
+            if r.get('split') != split:
+                raise ValueError('Поле split не соответствует манифесту')
+        selected[split] = [dict(r, expert='short_phrases') for r in subset]
+        reports[split] = {'records': len(subset), 'input_records': len(rows),
+                         'hours': sum(r['duration'] for r in subset)/3600,
+                         'sources': dict(Counter(r['source'] for r in subset)),
+                         'max_duration': max(r['duration'] for r in subset),
+                         'max_words': max(len(r['text'].split()) for r in subset)}
+    for split, subset in selected.items():
+        write_jsonl(out/f'{split}.jsonl', subset)
+    reports.update(expert='short_phrases', max_duration=max_duration, max_words=max_words,
+                   selection='Whole utterances only; original audio, transcript and split preserved',
+                   criterion_source='Operational definition chosen before training; no numeric threshold found in course materials')
+    write_json(out/'selection.json', reports)
+    return reports
+
+
+def specialize(data_dir, out_dir, expert, seed=2026, max_duration=3.0, max_words=5):
+    """Подбор данных или аугментация для выбранной специализации."""
+    if expert == 'short_phrases':
+        return select_short_phrases(data_dir, out_dir, max_duration, max_words)
     if expert not in ('noise', 'telephone'):
-        raise ValueError('Реализованы noise и telephone; иной эксперт требует своих данных/преобразования')
+        raise ValueError('Реализованы short_phrases, noise и telephone')
     out = Path(out_dir).resolve()
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f'Папка эксперта уже непустая: {out}')
@@ -300,11 +342,13 @@ def main():
     q = sub.add_parser('specialize')
     q.add_argument('--data', required=True); q.add_argument('--out', required=True)
     q.add_argument('--expert', required=True); q.add_argument('--seed', type=int, default=2026)
+    q.add_argument('--max-duration', type=float, default=3.0)
+    q.add_argument('--max-words', type=int, default=5)
     a = p.parse_args()
     cfg = json.loads(Path(a.config).read_text()) if hasattr(a, 'config') else None
     if a.command == 'prepare': result = prepare(a.manifests, a.out, cfg, a.audio_root)
     elif a.command == 'tokenizer': result = train_tokenizer(a.train, a.val, a.out, cfg)
-    else: result = specialize(a.data, a.out, a.expert, a.seed)
+    else: result = specialize(a.data, a.out, a.expert, a.seed, a.max_duration, a.max_words)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

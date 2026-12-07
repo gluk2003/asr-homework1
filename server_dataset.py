@@ -83,4 +83,7 @@ if __name__=='__main__':
     stats=prepare([ROOT/'server_input.jsonl'],ROOT/'data/general',cfg)
     print(json.dumps(stats,ensure_ascii=False,indent=2),flush=True)
     report=train_tokenizer(ROOT/'data/general/train.jsonl',ROOT/'data/general/val.jsonl',ROOT/'tokenizer',cfg)
+    ablation=train_tokenizer(ROOT/'data/general/train.jsonl',ROOT/'data/general/val.jsonl',
+                             ROOT/'tokenizer_ablation/max4',dict(cfg,max_sentencepiece_length=4))
+    write_json(ROOT/'tokenizer/parameter_comparison.json',{'max4':ablation['val'],'max12':report['val']})
     print('TOKENIZER',report['vocab_size_including_unk'],report['val'],flush=True)

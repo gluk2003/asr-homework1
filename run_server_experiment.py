@@ -48,6 +48,7 @@ def filter_ctc():
 
 if __name__=='__main__':
     try:
+        cfg = json.loads((ROOT/'config.json').read_text())
         filter_ctc()
         common=['--tokenizer','tokenizer','--train-last-layers','2']
         run('smoke','train.py','--data','data/general','--out','runs/smoke',
@@ -55,12 +56,14 @@ if __name__=='__main__':
         run('general_train','train.py','--data','data/general','--out','runs/general',
             '--pretrained',PRETRAINED,*common)
         run('general_plot','plot_metrics.py','runs/general/epoch_metrics.jsonl','--out','runs/general/curves.png')
-        run('augmentation','asr_hw.py','specialize','--data','data/general','--out','data/expert','--expert','noise')
+        run('specialization','asr_hw.py','specialize','--data','data/general','--out','data/expert',
+            '--expert',cfg['expert'],'--max-duration',str(cfg['short_max_duration']),
+            '--max-words',str(cfg['short_max_words']))
         run('expert_train','train.py','--data','data/expert','--out','runs/expert',
             '--init','runs/general/general.nemo',*common)
         run('expert_plot','plot_metrics.py','runs/expert/epoch_metrics.jsonl','--out','runs/expert/curves.png')
         for model in ['general','expert']:
-            for domain,data in [('clean','general'),('domain','expert')]:
+            for domain,data in [('all','general'),('short','expert')]:
                 label=f'{model}_{domain}'
                 run(label,'evaluate.py','--model',f'runs/{model}/{model}.nemo',
                     '--manifest',f'data/{data}/test.jsonl','--out',f'evaluation/{label}')

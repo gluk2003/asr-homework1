@@ -12,6 +12,47 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from asr_hw import normalize_text, metrics, prepare, train_tokenizer, specialize, read_jsonl, write_jsonl, group_split
 
 
+def short_fixture(tmp_path):
+    data = tmp_path/'general'
+    for split, word in [('train', 'один'), ('val', 'два'), ('test', 'три')]:
+        rows = []
+        for i, (duration, count) in enumerate([(3.0, 5), (3.0001, 5), (2.0, 6), (0.5, 1)]):
+            rows.append(dict(audio_filepath=f'/immutable/{split}_{i}.wav',
+                             text=' '.join([word]*count), duration=duration,
+                             source='sova' if i==0 else 'golos', split=split,
+                             audio_sha256=f'{split}_{i}', group_id=f'{split}_{i}'))
+        write_jsonl(data/f'{split}.jsonl', rows)
+    return data
+
+
+def test_short_phrases_select_whole_utterances_without_reading_or_cropping_audio(tmp_path):
+    data=short_fixture(tmp_path); out=tmp_path/'short'
+    report=specialize(data,out,'short_phrases',max_duration=3.0,max_words=5)
+    for split in ['train','val','test']:
+        original=read_jsonl(data/f'{split}.jsonl')
+        actual=read_jsonl(out/f'{split}.jsonl')
+        assert actual == [dict(original[i],expert='short_phrases') for i in [0,3]]
+        assert report[split]['records']==2
+        assert report[split]['sources']=={'sova':1,'golos':1}
+    assert not (out/'audio').exists()
+
+
+def test_short_phrases_reject_cross_split_leakage(tmp_path):
+    data=short_fixture(tmp_path)
+    train=read_jsonl(data/'train.jsonl'); val=read_jsonl(data/'val.jsonl')
+    val[0]['audio_sha256']=train[0]['audio_sha256']
+    write_jsonl(data/'val.jsonl',val)
+    with pytest.raises(ValueError,match='Утечка'):
+        specialize(data,tmp_path/'short','short_phrases')
+    assert not (tmp_path/'short').exists()
+
+
+def test_short_phrases_reject_empty_split(tmp_path):
+    data=short_fixture(tmp_path)
+    with pytest.raises(ValueError,match='нет коротких фраз'):
+        specialize(data,tmp_path/'short','short_phrases',max_duration=.1)
+
+
 @pytest.mark.parametrize('before,after', [
     ('  ПРИВЕТ, мир! ', 'привет мир'), ('Ёжик — под ёлкой.', 'ежик под елкой'),
     ('Кто-нибудь\nпридёт?', 'кто нибудь придет'), ('да\u00a0да', 'да да')])

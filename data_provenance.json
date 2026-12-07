@@ -14,5 +14,7 @@
     "train": 2000,
     "val": 150,
     "test": 150
-  }
+  },
+  "prepared_audio_reused_from": "/tf/homework1_golikov",
+  "reuse_note": "Same QC audio and split; restored pre-CTC train/val. New tokenizer and CTC filtering."
 }

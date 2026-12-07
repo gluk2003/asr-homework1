@@ -1,7 +1,7 @@
 {
   "checkpoint": "/share/asr/FastConformer-Hybrid-TDT-CTC-BPE.nemo",
-  "copied_token_rows": 212,
-  "new_vocab_size": 256,
+  "copied_token_rows": 139,
+  "new_vocab_size": 153,
   "encoder": {
     "_target_": "nemo.collections.asr.modules.ConformerEncoder",
     "feat_in": 80,

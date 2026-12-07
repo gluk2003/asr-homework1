@@ -1,0 +1,40 @@
+{
+  "train": {
+    "records": 630,
+    "input_records": 3993,
+    "hours": 0.43344394097222194,
+    "sources": {
+      "sova": 175,
+      "golos": 455
+    },
+    "max_duration": 3.0,
+    "max_words": 5
+  },
+  "val": {
+    "records": 44,
+    "input_records": 299,
+    "hours": 0.03128598958333334,
+    "sources": {
+      "sova": 18,
+      "golos": 26
+    },
+    "max_duration": 2.9699375,
+    "max_words": 5
+  },
+  "test": {
+    "records": 67,
+    "input_records": 300,
+    "hours": 0.043707430555555545,
+    "sources": {
+      "sova": 13,
+      "golos": 54
+    },
+    "max_duration": 3.0,
+    "max_words": 5
+  },
+  "expert": "short_phrases",
+  "max_duration": 3.0,
+  "max_words": 5,
+  "selection": "Whole utterances only; original audio, transcript and split preserved",
+  "criterion_source": "Operational definition chosen before training; no numeric threshold found in course materials"
+}

@@ -1,0 +1,39 @@
+{
+  "overall": {
+    "wer": 0.2981220657276995,
+    "cer": 0.0822885396432986,
+    "sentence_accuracy": 0.27,
+    "word_accuracy": 0.7018779342723005,
+    "substitutions": 524,
+    "deletions": 85,
+    "insertions": 26,
+    "reference_words": 2130,
+    "records": 300
+  },
+  "by_source": {
+    "sova": {
+      "wer": 0.3463203463203463,
+      "cer": 0.0986860497623707,
+      "sentence_accuracy": 0.1,
+      "word_accuracy": 0.6536796536796536,
+      "substitutions": 385,
+      "deletions": 76,
+      "insertions": 19,
+      "reference_words": 1386,
+      "records": 150
+    },
+    "golos": {
+      "wer": 0.20833333333333334,
+      "cer": 0.05417066155321189,
+      "sentence_accuracy": 0.44,
+      "word_accuracy": 0.7916666666666666,
+      "substitutions": 139,
+      "deletions": 9,
+      "insertions": 7,
+      "reference_words": 744,
+      "records": 150
+    }
+  },
+  "model": "/tf/homework1_golikov_bpe153_short/runs/expert/expert.nemo",
+  "manifest": "/tf/homework1_golikov_bpe153_short/data/general/test.jsonl"
+}

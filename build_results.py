@@ -31,7 +31,8 @@ def main():
     cfg=j('config.json'); stats=j('data/general/stats.json'); tok=j('tokenizer/report.json')
     ctc=j('data/general/ctc_filter.json'); exp=j('runs/general/experiment.json')
     transfer=j('runs/general/pretrained_transfer.json')
-    results={name:j(f'evaluation/{name}/metrics.json') for name in ['general_clean','general_domain','expert_clean','expert_domain']}
+    selection=j('data/expert/selection.json')
+    results={name:j(f'evaluation/{name}/metrics.json') for name in ['general_all','general_short','expert_all','expert_short']}
     out=ROOT/'report'; out.mkdir(exist_ok=True)
     def history(label):
         records=rows(f'runs/{label}/epoch_metrics.jsonl')
@@ -81,17 +82,17 @@ def main():
         story.append(Image(str(path),width=495,height=359));story.append(Spacer(1,10));blocks.append(('image',path))
     pct=lambda v:f'{100*v:.2f}%'
     para('Домашнее задание № 1','Title')
-    para('Распознавание русской речи: токенизация, общая модель и шумовой эксперт','Heading2')
+    para('Распознавание русской речи: токенизация, общая модель и эксперт по коротким фразам','Heading2')
     para('Индивидуальный идентификатор: golikovalex. Эксперимент выполнен на сервере № 2, NVIDIA Tesla V100-PCIE-32GB.')
-    para('Выбранные параметры: BPE, 256 токенов, шумовой эксперт. Таблица распределения не найдена; эти параметры выбраны самостоятельно с разрешения пользователя. Соответствие варианту преподавателя не подтверждено.')
+    para('Вариант сервера 2 подтверждён пользователем: BPE, 153 токена, эксперт по коротким фразам. Числовой порог в доступных материалах сервера не найден: до обучения выбраны целые записи до 3 секунд и до 5 слов включительно.')
     para('Полученные результаты','Heading1')
-    para('clean - исходное аудио; domain - те же записи с добавленным шумом.')
-    table([['Модель / тест','WER','CER','Точное предложение']]+[
-        [name,pct(v['overall']['wer']),pct(v['overall']['cer']),pct(v['overall']['sentence_accuracy'])] for name,v in results.items()], [165,80,80,170])
-    gain=results['general_domain']['overall']['wer']-results['expert_domain']['overall']['wer']
-    clean=results['expert_clean']['overall']['wer']-results['general_clean']['overall']['wer']
-    para(f'Изменение WER эксперта относительно общей модели: на шумном тесте {100*(-gain):+.2f} п.п.; на чистом тесте {100*clean:+.2f} п.п. Отрицательное изменение означает улучшение.')
-    para('Оценки относятся к выбранным 300 записям. Это test, отложенный от нашего дообучения; состав данных предобучения исходного checkpoint неизвестен. Статистическая значимость различий не оценивалась.')
+    para('all - весь общий test; short - его подмножество коротких фраз. Аудио не обрезается и не зашумляется; обе модели оцениваются на одинаковых записях внутри каждого теста.')
+    table([['Модель / тест','N','WER','CER','Точное предложение']]+[
+        [name,v['overall']['records'],pct(v['overall']['wer']),pct(v['overall']['cer']),pct(v['overall']['sentence_accuracy'])] for name,v in results.items()], [145,40,75,75,160])
+    gain=results['general_short']['overall']['wer']-results['expert_short']['overall']['wer']
+    clean=results['expert_all']['overall']['wer']-results['general_all']['overall']['wer']
+    para(f'Изменение WER эксперта относительно общей модели: на коротких фразах {100*(-gain):+.2f} п.п.; на всём тесте {100*clean:+.2f} п.п. Отрицательное изменение означает улучшение.')
+    para('Короткий тест является частью общего, поэтому эти две оценки не независимы. Test отложен от нашего дообучения; состав предобучения исходного checkpoint неизвестен. Статистическая значимость различий не оценивалась.')
     page()
     para('1. Данные и токенизатор','Heading1')
     table([['Выборка','Записей после QC','Часов','СОВА / Golos']]+[
@@ -102,12 +103,12 @@ def main():
     para('Аудио приведено к mono PCM16, 16 кГц; проверены фактическая длительность, NaN/Inf, грубый клиппинг и тишина. Удалён DC, ограничен пик. Для выборки использованы записи 0,5–16 с; программный предел задания 20 с. Транскрипции не обрезались.')
     para('Текст: NFKC, нижний регистр, ё→е, пунктуация→пробелы. Цифры, латиница и шумовые теги отклонены как неоднозначные. Автоматический QC не доказывает корректность всех транскрипций; ручное прослушивание не выполнялось.')
     para(f"CTC-проверка: train {ctc['train']['before']} → {ctc['train']['after']}; val {ctc['val']['before']} → {ctc['val']['after']}. Test не фильтруется по длине токенов. Аудит сохранён в ctc_rejected.jsonl.")
-    para('SentencePiece BPE обучен только на train. Размер 256 включает <unk>; CTC blank добавляет 257-й выходной класс. Полное покрытие русского алфавита после ё→е, максимальная длина подслова 12. Частые фрагменты объединяются, новые слова раскладываются на подслова.')
+    para('SentencePiece BPE обучен только на train. Размер 153 включает <unk>; CTC blank добавляет 154-й выходной класс. Полное покрытие русского алфавита после ё→е, максимальная длина подслова 12. Частые фрагменты объединяются, новые слова раскладываются на подслова.')
     table([['Проверка','Train','Validation'],['Неизвестные токены',tok['train']['unknown_tokens'],tok['val']['unknown_tokens']],
            ['Ошибки encode/decode',tok['train']['roundtrip_errors'],tok['val']['roundtrip_errors']],
            ['Токенов на слово',f"{tok['train']['tokens_per_word']:.3f}",f"{tok['val']['tokens_per_word']:.3f}"]],[255,120,120])
     compare=j('tokenizer/parameter_comparison.json')
-    para(f"Проверка параметров на validation: максимальная длина подслова 4 даёт {compare['max4']['tokens_per_word']:.3f} токена/слово; длина 12 - {compare['max12']['tokens_per_word']:.3f}. В обоих случаях нет неизвестных токенов и ошибок восстановления. Оставлен вариант 12, дающий немного более короткие последовательности. Test в сравнении не использовался.")
+    para(f"Проверка параметров на validation: максимальная длина подслова 4 даёт {compare['max4']['tokens_per_word']:.3f} токена/слово; длина 12 - {compare['max12']['tokens_per_word']:.3f}. В обоих случаях нет неизвестных токенов и ошибок восстановления. Оставлена длина 12; размер словаря 153 фиксирован вариантом, а не подбирался по test. Test в сравнении не использовался.")
     page()
     para('2. Архитектура и обучение','Heading1')
     para('Использован EncDecCTCModelBPE в установленном NeMo. Из учебного FastConformer-Hybrid-TDT-CTC-BPE.nemo перенесены энкодер и mel-препроцессор; TDT-декодер не используется. CTC-голова работает с собственным словарём.')
@@ -132,29 +133,35 @@ def main():
     hist=history('general');best=j('runs/general/selected_checkpoint.json')
     para(f"Выполнено эпох: {len(hist)}. Лучший validation WER: {pct(best['val_wer'])}. По первой и последней эпохам: {pct(hist[0]['val_wer_nemo'])} → {pct(hist[-1]['val_wer_nemo'])}.")
     para('На графиках показаны реальные журналы обучения; шкала loss логарифмическая. Train loss усредняется по записям; validation loss считается без train-аугментации. Их уровни не обязаны совпадать. Выбор лучшего checkpoint не обязательно соответствует последней эпохе.')
-    para('После третьей эпохи validation loss растёт, тогда как train loss продолжает падать. Это признак возможного переобучения по CTC loss; WER при этом ещё немного улучшается. Дальнейшее обучение без проверки validation не обосновано.')
+    best_loss=min(hist,key=lambda r:r['val_loss'])
+    para(f"Минимальный validation CTC loss {best_loss['val_loss']:.3f} достигнут на эпохе {best_loss['epoch']}; последний loss {hist[-1]['val_loss']:.3f}. Train loss: {hist[0]['train_loss']:.3f} → {hist[-1]['train_loss']:.3f}. Рост validation loss при падении train loss указывает на возможное переобучение; checkpoint выбирается по WER.")
     para('На графике WER показаны два реально измеренных пути: NeMo validation (критерий выбора checkpoint) и дополнительный transcribe, из которого рассчитаны CER и точность предложений. Их WER немного различается; причины различия отдельно не исследовались. Все итоговые test-оценки выполнены одним и тем же transcribe-путём.')
     para('Файл общей модели: runs/general/general.nemo. Токенизатор включён в .nemo и сохранён отдельными файлами.')
     page()
-    para('4. Шумовой эксперт','Heading1');pic(plots['expert'])
+    para('4. Эксперт по коротким фразам','Heading1');pic(plots['expert'])
     hist=history('expert');best=j('runs/expert/selected_checkpoint.json')
-    para('К аудио добавлен гауссов шум с SNR от 5 до 20 дБ. Train/val/test разделены до аугментации; у каждой версии сохранены текст, split и ID исходника. Seed для шума зависит от файла и split. Обе модели тестируются на одних и тех же шумовых версиях.')
+    para(f"Специализация: целые записи длительностью ≤{selection['max_duration']:g} с и числом слов ≤{selection['max_words']}. Train: {selection['train']['records']}, val: {selection['val']['records']}, test: {selection['test']['records']}. Отбор выполняется отдельно внутри исходных split; аудио и транскрипции не меняются. Пересечения по тексту, аудио и группе проверяются.")
     para(f"Эксперт стартовал с лучшей общей модели; токенизатор совпадает побайтово. Выполнено эпох: {len(hist)}. Лучший validation WER: {pct(best['val_wer'])}.")
-    para('Validation-метрики эксперта почти вышли на плато: улучшение WER невелико, а CER и точность предложений меняются немонотонно. На test выигрыш также мал; подтвердить его устойчивость помогут новые реальные шумы и независимые дикторы.')
-    para('Файл эксперта: runs/expert/expert.nemo. Синтетический белый шум не моделирует все бытовые шумы, эхо, музыку и телефонные каналы. Улучшение в этом опыте не доказывает улучшение в произвольных условиях.')
+    para(f"Validation WER по эпохам эксперта: {pct(hist[0]['val_wer_nemo'])} → {pct(hist[-1]['val_wer_nemo'])}. Выборка коротких фраз мала: отдельная ошибка заметно меняет WER, особенно у однословных и двухсловных реплик. Оценивать устойчивость нужно на большем независимом наборе.")
+    best_epoch=min(hist,key=lambda r:r['val_wer_nemo'])['epoch']
+    para(f"Минимальный validation WER достигнут на эпохе {best_epoch}. Падение train loss при росте validation WER указывает на переобучение на малом специализированном наборе. В итоговый файл сохранён лучший checkpoint, а не последний.")
+    para('Файл эксперта: runs/expert/expert.nemo. Специализация получена отбором коротких реальных записей; это не отдельный корпус команд. Результат не доказывает улучшение на любых коротких фразах или новых дикторах.')
     page()
     para('5. Примеры и выводы','Heading1')
-    predictions=rows('evaluation/expert_domain/predictions.jsonl')
+    predictions=rows('evaluation/expert_short/predictions.jsonl')
     selected=sorted(predictions,key=lambda r:r['wer'])
     examples=selected[:2]+selected[-2:]
     for i,r in enumerate(examples,1):
         para(f"Пример {i}. Корпус {r['source']}, WER {pct(r['wer'])}",'Heading2')
         para('Эталон: '+r['text']);para('Распознано: '+r['prediction'])
         blocks.append(('audio',r))
-    para(f'На шумном тесте эксперт '+('улучшил' if gain>0 else 'не улучшил')+f' WER: изменение {100*(-gain):+.2f} п.п. На чистом тесте изменение составило {100*clean:+.2f} п.п. Сравнение выполнено на одинаковых 300 исходных записях.')
-    para('Ограничения: небольшой объём дообучения, неизвестный состав предобучения, отсутствие speaker-disjoint гарантии, синтетическая аугментация. Результат относится к выбранному варианту; распределение по таблице преподавателя и командная часть из пяти студентов не подтверждены.')
+    para(f'На коротких фразах эксперт '+('улучшил' if gain>0 else 'не улучшил')+f' WER: изменение {100*(-gain):+.2f} п.п. На всём тесте изменение составило {100*clean:+.2f} п.п. Внутри каждого теста общая модель и эксперт сравниваются на одних и тех же записях.')
+    total_errors=lambda r:sum(r[k] for k in ['substitutions','deletions','insertions'])
+    ga=results['general_short']['overall'];ex=results['expert_short']['overall']
+    para(f"На коротком test ({ga['reference_words']} эталонных слов) общая модель допустила {total_errors(ga)} словесных ошибок, эксперт - {total_errors(ex)}. Статистическая значимость не оценивалась; CER и точность фразы нужно рассматривать отдельно.")
+    para('Ограничения: небольшой объём дообучения и короткого теста, неизвестный состав предобучения, отсутствие speaker-disjoint гарантии. Специализация и 153 токена подтверждены пользователем; числовое определение короткой фразы выбрано самостоятельно. Командная часть из пяти студентов не подтверждена.')
     para('Артефакты и воспроизведение','Heading2')
-    para('run_server_experiment.py запускает smoke, обучение, аугментацию, четыре test-оценки и графики. server_dataset.py создаёт выборку. Полные версии среды находятся в runs/general/environment.txt. Метрики и все гипотезы: evaluation/.')
+    para('run_server_experiment.py запускает smoke, обучение, отбор коротких фраз, четыре test-оценки и графики. server_dataset.py создаёт выборку из исходных корпусов; reuse_prepared.py повторно использует прошедшее QC аудио с новым токенизатором. Полные версии среды находятся в runs/general/environment.txt. Метрики и все гипотезы: evaluation/.')
     para('Источники: условие dz2026.pdf (стр. 1-4); github.com/sovaai/sova-dataset; github.com/sberdevices/golos; документация NVIDIA NeMo ASR. Учебный checkpoint: /share/asr/FastConformer-Hybrid-TDT-CTC-BPE.nemo.')
     def footer(canvas,doc):
         canvas.setFont('DejaVu',8);canvas.setFillColor(colors.HexColor('#58677a'))

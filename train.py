@@ -1,4 +1,4 @@
-"""Обучение общей модели или эксперта в NVIDIA NeMo 2.4 (Linux/CUDA)."""
+"""Обучение общей модели или эксперта в NVIDIA NeMo 3.0 (Linux/CUDA)."""
 import argparse
 import json
 from pathlib import Path
@@ -80,6 +80,8 @@ def main():
 
     if not torch.cuda.is_available():
         raise RuntimeError('Этот сценарий обучения рассчитан на Linux с NVIDIA GPU/CUDA')
+    if cfg.get('gpu_memory_fraction'):
+        torch.cuda.set_per_process_memory_fraction(cfg['gpu_memory_fraction'])
     pl.seed_everything(cfg['seed'], workers=True)
     out = Path(a.out).resolve()
     if out.exists() and any(out.iterdir()):

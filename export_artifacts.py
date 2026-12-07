@@ -6,7 +6,7 @@ import shutil
 ROOT=Path(__file__).resolve().parent
 samples=ROOT/'samples';samples.mkdir(exist_ok=True)
 for model in ['general','expert']:
-    for domain in ['clean','domain']:
+    for domain in ['all','short']:
         path=ROOT/f'evaluation/{model}_{domain}/examples.json'
         if not path.exists(): continue
         obj=json.loads(path.read_text())
@@ -17,6 +17,7 @@ include=[]
 for p in ROOT.rglob('*'):
     if not p.is_file(): continue
     rel=p.relative_to(ROOT)
+    if p.name == 'bootstrap.py': continue
     if any(part in ['.git','.venv','__pycache__','.pytest_cache','checkpoints','audio'] for part in rel.parts): continue
     if p.name == '.env' or p.name.startswith('.env.') or p.suffix == '.cookies': continue
     if any(part.startswith('smoke_failed') for part in rel.parts): continue
